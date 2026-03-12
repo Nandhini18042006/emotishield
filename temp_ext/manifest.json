@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "EmotiShield",
+  "version": "1.0.0",
+  "description": "AI-powered cyberbullying and harmful content detector",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
+}
+

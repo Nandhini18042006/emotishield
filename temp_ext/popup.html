@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmotiShield</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 380px; min-height: 500px; font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0d0d14, #1a1a2e); color: #fff; }
+    .header { padding: 20px; background: rgba(124, 58, 237, 0.15); border-bottom: 1px solid rgba(124, 58, 237, 0.3); }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #a78bfa, #7c3aed); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .logo-text h1 { font-size: 18px; font-weight: 700; }
+    .logo-text p { font-size: 11px; color: rgba(255,255,255,0.5); }
+    .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .tab { flex: 1; padding: 14px; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab:hover { color: rgba(255,255,255,0.8); }
+    .tab.active { color: #a78bfa; border-bottom-color: #a78bfa; background: rgba(124,58,237,0.1); }
+    .content { padding: 20px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .input-group { margin-bottom: 16px; }
+    .input-group label { display: block; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 8px; font-weight: 500; }
+    textarea { width: 100%; height: 120px; padding: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); border-radius: 10px; color: #fff; font-size: 14px; resize: none; outline: none; font-family: inherit; }
+    textarea:focus { border-color: rgba(124,58,237,0.5); }
+    .btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124,58,237,0.4); }
+    .result { margin-top: 20px; padding: 16px; border-radius: 12px; display: none; }
+    .result.show { display: block; }
+    .result.safe { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); }
+    .result.warning { background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.25); }
+    .result.danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); }
+    .result.critical { background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.3); }
+    .result-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .severity-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .severity-safe { background: #22c55e; }
+    .severity-low { background: #eab308; color: #1a1a1a; }
+    .severity-medium { background: #f97316; }
+    .severity-high { background: #ef4444; }
+    .severity-critical { background: #dc2626; }
+    .score { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .result-message { font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+    .details { display: flex; flex-wrap: wrap; gap: 6px; }
+    .detail-tag { padding: 4px 10px; background: rgba(255,255,255,0.08); border-radius: 6px; font-size: 11px; color: rgba(255,255,255,0.7); }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #a78bfa; }
+    .stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+    .history-list { max-height: 250px; overflow-y: auto; }
+    .history-item { padding: 12px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-bottom: 8px; border-left: 3px solid; }
+    .history-item.safe { border-left-color: #22c55e; }
+    .history-item.low { border-left-color: #eab308; }
+    .history-item.medium { border-left-color: #f97316; }
+    .history-item.high { border-left-color: #ef4444; }
+    .history-item.critical { border-left-color: #dc2626; }
+    .history-text { font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-meta { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.4); }
+    .settings-section { margin-bottom: 20px; }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.04); border-radius: 8px; margin-bottom: 8px; }
+    .setting-label { font-size: 13px; color: rgba(255,255,255,0.8); }
+    .toggle { width: 44px; height: 24px; background: rgba(255,255,255,0.15); border-radius: 12px; position: relative; cursor: pointer; }
+    .toggle.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s; }
+    .toggle.active::after { transform: translateX(20px); }
+    .info-box { padding: 14px; background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); border-radius: 10px; margin-top: 16px; }
+    .info-box p { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+    .footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; }
+    .footer-link { font-size: 12px; color: rgba(255,255,255,0.4); text-decoration: none; }
+    .footer-link:hover { color: #a78bfa; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">S</div>
+      <div class="logo-text">
+        <h1>EmotiShield</h1>
+        <p>Cyberbullying Shield</p>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="analyzer">Analyzer</button>
+    <button class="tab" data-tab="stats">Stats</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+  <div class="content">
+    <div class="section active" id="analyzer-section">
+      <div class="input-group">
+        <label>Enter text to analyze</label>
+        <textarea id="text-input" placeholder="Type or paste text here..."></textarea>
+      </div>
+      <button class="btn" id="analyze-btn">Analyze Text</button>
+      <div class="result" id="result">
+        <div class="result-header">
+          <span class="severity-badge" id="severity-badge">SAFE</span>
+          <span class="score" id="score">Score: 0</span>
+        </div>
+        <p class="result-message" id="result-message"></p>
+        <div class="details" id="details"></div>
+      </div>
+    </div>
+    <div class="section" id="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="total-analyzed">0</div><div class="stat-label">Texts Analyzed</div></div>
+        <div class="stat-card"><div class="stat-value" id="threats-detected">0</div><div class="stat-label">Threats Found</div></div>
+        <div class="stat-card"><div class="stat-value" id="harmful-detected">0</div><div class="stat-label">Harmful Content</div></div>
+        <div class="stat-card"><div class="stat-value" id="safe-content">0</div><div class="stat-label">Safe Content</div></div>
+      </div>
+      <label style="display:block;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:12px;font-weight:500;">Recent Analyses</label>
+      <div class="history-list" id="history-list"><p style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No history yet</p></div>
+      <button class="btn" id="clear-stats" style="margin-top:16px;background:rgba(239,68,68,0.2);">Clear Statistics</button>
+    </div>
+    <div class="section" id="settings-section">
+      <div class="settings-section">
+        <div class="setting-item"><span class="setting-label">Auto-scan on selection</span><div class="toggle active" id="auto-scan" data-setting="autoScan"></div></div>
+        <div class="setting-item"><span class="setting-label">Show warnings on pages</span><div class="toggle active" id="show-warnings" data-setting="showWarnings"></div></div>
+        <div class="setting-item"><span class="setting-label">Block harmful content</span><div class="toggle" id="block-content" data-setting="blockContent"></div></div>
+        <div class="setting-item"><span class="setting-label">Sound alerts</span><div class="toggle" id="sound-alerts" data-setting="soundAlerts"></div></div>
+      </div>
+      <div class="info-box"><p><strong>How it works:</strong><br>All analysis happens locally on your device.</p></div>
+      <button class="btn" id="reset-settings" style="margin-top:16px;background:rgba(255,255,255,0.1);">Reset to Defaults</button>
+    </div>
+  </div>
+  <div class="footer"><a href="#" class="footer-link" id="open-full-app">Open Full Dashboard</a></div>
+  <script src="popup.js"></script>
+</body>
+</html>
