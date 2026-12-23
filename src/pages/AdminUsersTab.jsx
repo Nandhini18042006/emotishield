@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { loadUsers, saveUsers } from "../utils/auth.js";
-import { CARD, BORDER, SuccessBox, ErrorBox } from "../components/ui.jsx";
+import { CARD, BORDER, SuccessBox, ErrorBox, SeverityBadge } from "../components/ui.jsx";
 
 export default function AdminUsersTab({ currentUser }) {
   const [users,       setUsers]       = useState(loadUsers());
@@ -22,7 +22,7 @@ export default function AdminUsersTab({ currentUser }) {
     if (users.find(u => u.username.toLowerCase() === newUsername.toLowerCase())) {
       setError("Username already exists."); return;
     }
-    const newUser = { username: newUsername.trim(), password: newPassword, role: newRole, createdAt: new Date().toISOString().split("T")[0] };
+    const newUser = { username: newUsername.trim(), password: newPassword, role: newRole, createdAt: new Date().toISOString().split("T")[0], riskScore: 0 };
     const updated = [...users, newUser];
     saveUsers(updated); setUsers(updated);
     setNewUsername(""); setNewPassword(""); setNewRole("user");
@@ -42,6 +42,13 @@ export default function AdminUsersTab({ currentUser }) {
       u.username === username ? { ...u, role: u.role === "admin" ? "user" : "admin" } : u
     );
     saveUsers(updated); setUsers(updated);
+  };
+
+  const getRiskSeverity = (score) => {
+    if (score > 25) return 'CRITICAL';
+    if (score > 15) return 'HIGH';
+    if (score > 8) return 'MEDIUM';
+    return 'LOW';
   };
 
   const inputStyle = {
@@ -65,11 +72,11 @@ export default function AdminUsersTab({ currentUser }) {
         <div className="form-fields" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field-username" style={{ flex: "1 1 150px" }}>
             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", marginBottom: 6, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.8 }}>Username</div>
-            <input value={newUsername} onChange={e => { setNewUsername(e.target.value); setError(""); }} placeholder="New username" style={inputStyle} />
+            <input autoComplete="off" value={newUsername} onChange={e => { setNewUsername(e.target.value); setError(""); }} placeholder="New username" style={inputStyle} />
           </div>
           <div className="field-password" style={{ flex: "1 1 150px" }}>
             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", marginBottom: 6, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.8 }}>Password</div>
-            <input value={newPassword} onChange={e => { setNewPassword(e.target.value); setError(""); }} placeholder="Min. 6 characters" type="password" style={inputStyle} />
+            <input autoComplete="new-password" value={newPassword} onChange={e => { setNewPassword(e.target.value); setError(""); }} placeholder="Min. 6 characters" type="password" style={inputStyle} />
           </div>
           <div className="field-role" style={{ flex: "0 0 110px" }}>
             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", marginBottom: 6, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.8 }}>Role</div>
@@ -129,6 +136,9 @@ export default function AdminUsersTab({ currentUser }) {
             }}>
               {user.role}
             </span>
+
+            {/* Risk Score */}
+            <SeverityBadge severity={getRiskSeverity(user.riskScore)} />
 
             {/* Actions */}
             {user.username !== currentUser && (

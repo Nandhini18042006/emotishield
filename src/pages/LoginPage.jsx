@@ -1,25 +1,24 @@
 // ─── EmotiShield Login Page ────────────────────────────────────────────────────
 // LoginPage.jsx
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import {
   AuthCard, AuthLogo, TextInput, Checkbox,
   PrimaryButton, GhostButton, ErrorBox,
 } from "../components/ui.jsx";
 import {
   findUser, saveSession,
-  getRememberedUser, setRememberedUser, clearRememberedUser,
+  setRememberedUser, clearRememberedUser,
 } from "../utils/auth.js";
 
 export default function LoginPage({ onLogin, onSignUp }) {
-  const rememberedUser = useMemo(() => getRememberedUser(), []);
-  
-  const [username,    setUsername]    = useState(rememberedUser);
+  const [username,    setUsername]    = useState("");
   const [password,    setPassword]    = useState("");
   const [error,       setError]       = useState("");
   const [loading,     setLoading]     = useState(false);
   const [showPw,      setShowPw]      = useState(false);
-  const [rememberMe,  setRememberMe]  = useState(!!rememberedUser);
+  const [rememberMe,  setRememberMe]  = useState(false);
+
 
   const handleLogin = () => {
     if (!username.trim() || !password) { setError("Please enter your username and password."); return; }
@@ -28,7 +27,7 @@ export default function LoginPage({ onLogin, onSignUp }) {
       const user = findUser(username.trim(), password);
       if (user) {
         if (rememberMe) setRememberedUser(username.trim());
-        else            clearRememberedUser();
+        else            clearRememberedUser(); // Note: clearRememberedUser requires import if used
         saveSession(user.username, user.role);
         onLogin(user);
       } else {
@@ -46,6 +45,7 @@ export default function LoginPage({ onLogin, onSignUp }) {
         <label style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>Username</label>
         <div style={{ marginTop: 8 }}>
           <TextInput
+            autoComplete="off"
             value={username}
             onChange={e => { setUsername(e.target.value); setError(""); }}
             placeholder="Enter your username"
@@ -58,6 +58,7 @@ export default function LoginPage({ onLogin, onSignUp }) {
         <label style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>Password</label>
         <div style={{ position: "relative", marginTop: 8 }}>
           <TextInput
+            autoComplete="new-password"
             value={password}
             onChange={e => { setPassword(e.target.value); setError(""); }}
             placeholder="Enter your password"

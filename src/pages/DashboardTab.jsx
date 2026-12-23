@@ -23,19 +23,19 @@ export default function DashboardTab({ riskScore, incidents, messages, onClear }
   ];
 
   return (
-    <div className="dashboard-content" style={{ flex: 1, overflowY: "auto", padding: 32 }}>
-      <h2 style={{ fontWeight: 800, fontSize: 22, marginBottom: 6 }}>📊 Safety Dashboard</h2>
-      <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 14, marginBottom: 28 }}>
+    <div className="dashboard-content responsive-padding" style={{ flex: 1, overflowY: "auto" }}>
+      <h2 className="responsive-text-title" style={{ fontWeight: 800, marginBottom: "6px" }}>📊 Safety Dashboard</h2>
+      <p className="responsive-text-body" style={{ color: "rgba(255,255,255,0.4)", marginBottom: "28px" }}>
         Live overview of detected incidents and platform risk levels.
       </p>
 
       {/* Stat cards */}
-      <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 14, marginBottom: 28 }}>
+      <div className="stats-grid responsive-grid" style={{ gap: "14px", marginBottom: "28px" }}>
         {stats.map(stat => (
-          <div key={stat.label} style={{ background: CARD, borderRadius: 14, padding: 18, border: `1px solid ${BORDER}` }}>
-            <div style={{ fontSize: 22, marginBottom: 8 }}>{stat.icon}</div>
-            <div style={{ fontSize: 30, fontWeight: 900, color: stat.color }}>{stat.value}</div>
-            <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, marginTop: 4 }}>{stat.label}</div>
+          <div key={stat.label} style={{ background: CARD, borderRadius: 14, padding: "18px", border: `1px solid ${BORDER}` }}>
+            <div style={{ fontSize: "22px", marginBottom: "8px" }}>{stat.icon}</div>
+            <div className="responsive-text-title" style={{ fontWeight: 900, color: stat.color }}>{stat.value}</div>
+            <div className="responsive-text-body" style={{ color: "rgba(255,255,255,0.4)", marginTop: "4px" }}>{stat.label}</div>
           </div>
         ))}
       </div>
@@ -52,7 +52,7 @@ export default function DashboardTab({ riskScore, incidents, messages, onClear }
       </div>
 
       {/* Recent incidents */}
-      <h3 style={{ fontWeight: 700, fontSize: 14, marginBottom: 12, color: "rgba(255,255,255,0.5)" }}>Recent Incidents</h3>
+      <h3 className="responsive-text-body" style={{ fontWeight: 700, marginBottom: "12px", color: "rgba(255,255,255,0.5)" }}>Recent Incidents</h3>
       {incidents.length === 0 ? (
         <div style={{ textAlign: "center", color: "rgba(255,255,255,0.2)", padding: "36px 0" }}>No incidents yet ✅</div>
       ) : (
@@ -69,43 +69,13 @@ export default function DashboardTab({ riskScore, incidents, messages, onClear }
 
       <button
         onClick={onClear}
-        className="clear-btn"
-        style={{ marginTop: 20, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)", color: "#fca5a5", borderRadius: 10, padding: "10px 20px", fontSize: 14, cursor: "pointer" }}
+        className="clear-btn full-width-mobile"
+        style={{ marginTop: "20px", background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)", color: "#fca5a5", borderRadius: 10, padding: "10px 20px", fontSize: "14px", cursor: "pointer" }}
       >
         🗑️ Clear All Data
       </button>
 
-      {/* Responsive styles */}
-      <style>{`
-        @media (max-width: 768px) {
-          .dashboard-content {
-            padding: 20px 16px !important;
-          }
-          .stats-grid {
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 10px !important;
-          }
-          .stats-grid > div {
-            padding: 14px !important;
-          }
-          .stats-grid > div > div:nth-child(2) {
-            font-size: 24px !important;
-          }
-        }
-        @media (max-width: 480px) {
-          .dashboard-content {
-            padding: 16px 12px !important;
-          }
-          .stats-grid {
-            grid-template-columns: 1fr 1fr !important;
-            gap: 8px !important;
-          }
-          .clear-btn {
-            width: 100% !important;
-            padding: 12px !important;
-          }
-        }
-      `}</style>
+      {/* Inline responsive styles removed - using index.css utilities */}
     </div>
   );
 }

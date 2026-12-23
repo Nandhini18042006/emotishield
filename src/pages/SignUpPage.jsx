@@ -50,7 +50,8 @@ export default function SignUpPage({ onBack, onSuccess }) {
             <div key={f.label} style={{ marginBottom: 14 }}>
               <label style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>{f.label}</label>
               <div style={{ marginTop: 7 }}>
-                <TextInput
+            <TextInput
+                  autoComplete={f.type === "text" ? "off" : "new-password"}
                   value={f.val}
                   onChange={e => { f.set(e.target.value); setError(""); }}
                   placeholder={f.ph}

@@ -229,29 +229,37 @@
   // Monitor WhatsApp messages
   function monitorMessages() {
     // Look for incoming message bubbles
-    const messageSelectors = [
-      'div.message-in', 
-      'div[data-prev-content]',
-      'span.selectable-text'
-    ];
-    
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.addedNodes.length > 0) {
-          mutation.addedNodes.forEach((node) => {
-            if (node.nodeType === Node.ELEMENT_NODE) {
-              const text = node.textContent?.trim();
-              if (text && text.length > 5 && text.length < 500) {
-                const result = analyzeText(text);
-                if (result.is_toxic && result.severity !== 'LOW') {
-                  addAlert(text, result.severity);
+  const messageSelectors = [
+    'div.message-in', 
+    'div[title*="message"] span.selectable-text',
+    'div.message-text *',
+    'span.selectable-text',
+    'div.copyable-text'
+  ];
+
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === 'childList') {
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) {
+            const textNodes = node.matches(messageSelectors.join(', ')) ? [node] : node.querySelectorAll(messageSelectors.join(', '));
+            textNodes.forEach((msgNode) => {
+              setTimeout(() => {
+                let text = msgNode.textContent || msgNode.innerText || '';
+                text = text.trim();
+                if (text.length > 3 && text.length < 1000 && !text.includes('EmotiShield')) {
+                  const result = analyzeText(text);
+                  if (result.is_toxic && result.severity !== 'LOW') {
+                    addAlert(text, result.severity);
+                  }
                 }
-              }
-            }
-          });
-        }
-      });
+              }, 300);
+            });
+          }
+        });
+      }
     });
+  });
 
     // Start observing
     const app = document.querySelector('#app');

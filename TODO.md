@@ -1,19 +1,16 @@
-# EmotiShield TODO
+# Tunglish Analysis Plan
 
-## Voice Analysis Integration - ✅ COMPLETED
+**Information Gathered:** No Tamil/Tunglish detection. detector.js English-only.
 
-### Step 1: Create TODO.md with steps - ✅ COMPLETED
+**Files:** detector.js
 
-### Step 2: Update App.jsx with handleVoiceAnalyze - ✅ COMPLETED
+**Plan:**
+1. Add TUNGISH_WORDS: Tamil slang (koodhi, poochu, punda, thevadiya, loose, madhiri)
+2. TUNGISH_PATTERNS: "nee loose da", "aval koodhi madhiri"
+3. Tamil Unicode patterns
+4. Update analyzeText() score +2 for Tunglish
 
-### Step 3: Update ChatTab.jsx with voice recording UI and SpeechRecognition - ✅ COMPLETED
+**Followup:** npm run dev → test "nee loose da loose" in ChatTab
 
-### Step 4: Test voice analysis flow - ✅ MANUAL (Run: cd digital-main && npm run dev, test mic in Chat tab)
-
-### Step 5: Update TODO.md with completion - ✅ COMPLETED
-
----
-
-**Previous Tasks**
-## Mobile Responsiveness Implementation Plan - ✅ COMPLETED
+Approve?
 

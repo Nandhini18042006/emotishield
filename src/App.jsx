@@ -2,7 +2,7 @@
 // App.jsx — Main application with auth, tabs, and state management
 
 import { useState, useRef } from "react";
-import { loadSession, clearSession } from "./utils/auth.js";
+import { loadUsers, saveUsers, clearSession, clearRememberedUser } from "./utils/auth.js";
 import { analyzeText } from "./utils/detector.js";
 import { playAlertSound, playCriticalAlertSound } from "./utils/sound.js";
 
@@ -20,7 +20,7 @@ import { FONT, DARK, CARD, BORDER, AlertPopup } from "./components/ui.jsx";
 
 export default function App() {
   // ── Auth state ─────────────────────────────────────────────────────────────
-  const [user, setUser] = useState(loadSession());
+  const [user, setUser] = useState(null);
   const [view, setView] = useState("login"); // "login" | "signup"
 
   // ── App state ─────────────────────────────────────────────────────────────
@@ -62,6 +62,7 @@ export default function App() {
   const handleLogin = (userData) => setUser(userData);
   const handleLogout = () => {
     clearSession();
+    clearRememberedUser();
     setUser(null);
     setMessages([]);
     setIncidents([]);
@@ -86,7 +87,7 @@ export default function App() {
     const result = analyzeText(text);
 
     // Add analysis
-    const analysisMsg = {
+      const analysisMsg = {
       id: generateId(),
       type: "analysis",
       content: result,
@@ -101,6 +102,15 @@ export default function App() {
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setIncidents(prev => [incident, ...prev].slice(0, 50));
+      
+      // Update user risk score if HIGH or CRITICAL
+      const users = loadUsers();
+      const currentUser = users.find(u => u.username === user?.username);
+      if (currentUser) {
+        if (result.severity === 'HIGH') currentUser.riskScore = Math.min((currentUser.riskScore || 0) + 3, 50);
+        if (result.severity === 'CRITICAL') currentUser.riskScore = Math.min((currentUser.riskScore || 0) + 5, 50);
+        saveUsers(users);
+      }
       
       // Trigger alert popup and sound
       triggerAlert(result.severity, result.message, result.details);
@@ -126,7 +136,7 @@ export default function App() {
     const result = analyzeText(text);
 
     // Add analysis
-    const analysisMsg = {
+      const analysisMsg = {
       id: generateId(),
       type: "analysis",
       content: result,
@@ -141,6 +151,15 @@ export default function App() {
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setIncidents(prev => [incident, ...prev].slice(0, 50));
+      
+      // Update user risk score if HIGH or CRITICAL
+      const users = loadUsers();
+      const currentUser = users.find(u => u.username === user?.username);
+      if (currentUser) {
+        if (result.severity === 'HIGH') currentUser.riskScore = Math.min((currentUser.riskScore || 0) + 3, 50);
+        if (result.severity === 'CRITICAL') currentUser.riskScore = Math.min((currentUser.riskScore || 0) + 5, 50);
+        saveUsers(users);
+      }
       
       triggerAlert(result.severity, result.message, result.details);
     }
@@ -160,6 +179,16 @@ export default function App() {
     else if (result.severity === "HIGH") setRiskScore(prev => Math.min(prev + 3, 50));
     else if (result.severity === "MEDIUM") setRiskScore(prev => Math.min(prev + 2, 50));
     else if (result.severity === "LOW") setRiskScore(prev => Math.min(prev + 1, 50));
+    
+    // Trigger alert popup and sound for harmful images
+    // Update user risk score if HIGH or CRITICAL
+    const users = loadUsers();
+    const currentUser = users.find(u => u.username === user?.username);
+    if (currentUser) {
+      if (result.severity === 'HIGH') currentUser.riskScore = Math.min((currentUser.riskScore || 0) + 3, 50);
+      if (result.severity === 'CRITICAL') currentUser.riskScore = Math.min((currentUser.riskScore || 0) + 5, 50);
+      saveUsers(users);
+    }
     
     // Trigger alert popup and sound for harmful images
     if (result.is_harmful) {
@@ -209,11 +238,13 @@ export default function App() {
   if (!user) {
     return view === "signup" ? (
       <SignUpPage
+        key="signup-form"
         onBack={() => setView("login")}
         onSuccess={handleSignUpSuccess}
       />
     ) : (
       <LoginPage
+        key="login-form"
         onLogin={handleLogin}
         onSignUp={() => setView("signup")}
       />

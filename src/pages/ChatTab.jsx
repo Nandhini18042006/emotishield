@@ -48,12 +48,12 @@ export default function ChatTab({ messages, input, setInput, onSend, onVoiceAnal
 
   return (
     <div className="chat-container" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
-      <div className="chat-messages" style={{ flex: 1, overflowY: "auto", padding: "24px", display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="chat-messages responsive-padding" style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
         {messages.length === 0 && (
-          <div style={{ textAlign: "center", marginTop: 80, color: "rgba(255,255,255,0.18)" }}>
-            <div style={{ fontSize: 52 }}>💬</div>
-            <div style={{ marginTop: 12, fontSize: 16 }}>Type a message to start detection</div>
-            <div style={{ marginTop: 6, fontSize: 13, color: "rgba(255,255,255,0.12)" }}>
+        <div style={{ textAlign: "center", marginTop: "80px", color: "rgba(255,255,255,0.18)" }}>
+            <div className="responsive-text-title" style={{ fontSize: "52px" }}>💬</div>
+            <div style={{ marginTop: "12px", fontSize: "16px" }}>Type a message to start detection</div>
+            <div style={{ marginTop: "6px", fontSize: "13px", color: "rgba(255,255,255,0.12)" }}>
               Try: "you are so stupid" or "I will hurt you"
             </div>
           </div>
@@ -65,9 +65,9 @@ export default function ChatTab({ messages, input, setInput, onSend, onVoiceAnal
             {msg.type === "user" && (
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <div className="user-bubble" style={{
-                  maxWidth: "62%", background: "linear-gradient(135deg,#7c3aed,#4f46e5)",
+                  maxWidth: "70%", background: "linear-gradient(135deg,#7c3aed,#4f46e5)",
                   borderRadius: "18px 18px 4px 18px", padding: "12px 16px",
-                  fontSize: 14, wordBreak: "break-word", lineHeight: 1.5,
+                  fontSize: "14px", wordBreak: "break-word", lineHeight: 1.5,
                 }}>
                   {msg.content}
                 </div>
@@ -106,14 +106,14 @@ export default function ChatTab({ messages, input, setInput, onSend, onVoiceAnal
       </div>
 
       {/* Input bar */}
-      <div className="chat-input-bar" style={{ padding: "14px 24px", borderTop: `1px solid ${BORDER}`, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+      <div className="chat-input-bar responsive-padding" style={{ borderTop: `1px solid ${BORDER}`, display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
         <input
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === "Enter" && onSend()}
           placeholder="Type a message to analyze…"
-          className="chat-input"
-          style={{ flex: 1, background: "rgba(255,255,255,0.06)", border: `1px solid ${BORDER}`, borderRadius: 12, padding: "12px 16px", color: "#fff", fontSize: 14, outline: "none", minWidth: "180px" }}
+          className="chat-input responsive-text-body"
+          style={{ flex: 1, background: "rgba(255,255,255,0.06)", border: `1px solid ${BORDER}`, borderRadius: 12, color: "#fff", outline: "none", minWidth: "180px" }}
         />
         
         {/* Voice Record Button */}

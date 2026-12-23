@@ -76,23 +76,57 @@ input, textarea, select {
 }
 
 /* ============================================
-   RESPONSIVE UTILITY CLASSES
+   RESPONSIVE UTILITY CLASSES - Mobile First
+   Breakpoints: 320px, 480px, 768px, 1024px
    ============================================ */
 
-/* Responsive padding */
 .responsive-padding {
-  padding: 20px !important;
+  padding: 12px !important; /* 320px base */
 }
 
-@media (max-width: 768px) {
+@media (min-width: 481px) {
   .responsive-padding {
-    padding: 16px !important;
+    padding: 16px !important; /* 480px+ */
   }
 }
 
-@media (max-width: 480px) {
+@media (min-width: 769px) {
   .responsive-padding {
-    padding: 12px !important;
+    padding: 24px !important; /* 768px+ */
+  }
+}
+
+@media (min-width: 1025px) {
+  .responsive-padding {
+    padding: 32px !important; /* 1024px+ */
+  }
+}
+
+/* Responsive Grid */
+.responsive-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 481px) {
+  .responsive-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 769px) {
+  .responsive-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .responsive-grid {
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 24px;
   }
 }
 

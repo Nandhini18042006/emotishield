@@ -10,6 +10,7 @@ const DEFAULT_USERS = [
     password: "shield123",
     role: "admin",
     createdAt: "2025-01-01",
+    riskScore: 0,
   },
 ];
 
@@ -51,6 +52,7 @@ export function addUser(username, password, role = "user") {
     password,
     role,
     createdAt: new Date().toISOString().split("T")[0],
+    riskScore: 0,
   };
   saveUsers([...users, newUser]);
   return newUser;
@@ -62,6 +64,15 @@ export function removeUser(username) {
 
 export function updateUserRole(username, role) {
   saveUsers(loadUsers().map(u => u.username === username ? { ...u, role } : u));
+}
+
+export function updateUserRiskScore(username, increment) {
+  const users = loadUsers();
+  const index = users.findIndex(u => u.username === username);
+  if (index !== -1) {
+    users[index].riskScore = Math.min((users[index].riskScore || 0) + increment, 50);
+    saveUsers(users);
+  }
 }
 
 // ── Session ───────────────────────────────────────────────────────────────────

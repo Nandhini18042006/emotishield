@@ -26,7 +26,7 @@ export function SeverityBadge({ severity }) {
 }
 
 // ── TextInput ─────────────────────────────────────────────────────────────────
-export function TextInput({ value, onChange, placeholder, type = "text", onKeyDown }) {
+export function TextInput({ value, onChange, placeholder, type = "text", onKeyDown, autoComplete }) {
   return (
     <input
       value={value}
@@ -34,11 +34,13 @@ export function TextInput({ value, onChange, placeholder, type = "text", onKeyDo
       placeholder={placeholder}
       type={type}
       onKeyDown={onKeyDown}
+      autoComplete={autoComplete || "off"}
+      className="responsive-text-body"
       style={{
         width: "100%", padding: "13px 16px",
         background: "rgba(255,255,255,0.07)",
         border: "1px solid rgba(255,255,255,0.13)",
-        borderRadius: 11, color: "#fff", fontSize: 14,
+        borderRadius: "11px", color: "#fff",
         outline: "none", boxSizing: "border-box",
       }}
     />
@@ -135,39 +137,23 @@ export function SuccessBox({ message }) {
 // ── AuthCard ──────────────────────────────────────────────────────────────────
 export function AuthCard({ children }) {
   return (
-    <div style={{
+    <div className="auth-wrapper responsive-padding" style={{
       minHeight: "100vh", background: AUTH_BG,
       display: "flex", alignItems: "center", justifyContent: "center",
-      fontFamily: FONT, padding: "20px 16px",
+      fontFamily: FONT,
     }}>
       <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
-      <div className="auth-card" style={{
+      <div className="auth-card full-width-mobile" style={{
         width: 420,
-        maxWidth: "100%",
+        maxWidth: "95%",
         background: "rgba(255,255,255,0.05)",
         backdropFilter: "blur(20px)",
-        borderRadius: 24, padding: "48px 40px",
+        borderRadius: "24px", padding: "48px 40px",
         border: "1px solid rgba(255,255,255,0.1)",
         boxShadow: "0 32px 80px rgba(0,0,0,0.5)",
       }}>
         {children}
       </div>
-      {/* Responsive styles for auth card */}
-      <style>{`
-        @media (max-width: 768px) {
-          .auth-card {
-            padding: 32px 24px !important;
-            borderRadius: 20px !important;
-          }
-        }
-        @media (max-width: 480px) {
-          .auth-card {
-            padding: 24px 16px !important;
-            borderRadius: 16px !important;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.5) !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }
@@ -175,31 +161,14 @@ export function AuthCard({ children }) {
 // ── AuthLogo ──────────────────────────────────────────────────────────────────
 export function AuthLogo({ title, subtitle }) {
   return (
-    <div className="auth-logo" style={{ textAlign: "center", marginBottom: 32 }}>
-      <div className="logo-icon" style={{
-        width: 68, height: 68, background: "linear-gradient(135deg,#a78bfa,#7c3aed)",
-        borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center",
-        margin: "0 auto 14px", fontSize: 30, boxShadow: "0 8px 32px rgba(124,58,237,0.4)",
+    <div className="auth-logo responsive-padding" style={{ textAlign: "center", marginBottom: "32px" }}>
+      <div className="logo-icon full-width-mobile" style={{
+        width: "68px", height: "68px", background: "linear-gradient(135deg,#a78bfa,#7c3aed)",
+        borderRadius: "20px", display: "flex", alignItems: "center", justifyContent: "center",
+        margin: "0 auto 14px", fontSize: "30px", boxShadow: "0 8px 32px rgba(124,58,237,0.4)",
       }}>🛡️</div>
-      <h1 className="logo-title" style={{ color: "#fff", fontSize: 28, fontWeight: 900, letterSpacing: -0.5, margin: 0 }}>{title}</h1>
-      <p className="logo-subtitle" style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, marginTop: 6 }}>{subtitle}</p>
-      {/* Responsive styles */}
-      <style>{`
-        @media (max-width: 480px) {
-          .logo-icon {
-            width: 56px !important;
-            height: 56px !important;
-            fontSize: 24px !important;
-            borderRadius: 16px !important;
-          }
-          .logo-title {
-            fontSize: 24px !important;
-          }
-          .logo-subtitle {
-            fontSize: 12px !important;
-          }
-        }
-      `}</style>
+      <h1 className="logo-title responsive-text-title" style={{ color: "#fff", fontWeight: 900, letterSpacing: -0.5, margin: 0 }}>{title}</h1>
+      <p className="logo-subtitle responsive-text-body" style={{ color: "rgba(255,255,255,0.8)", marginTop: "6px" }}>{subtitle}</p>
     </div>
   );
 }

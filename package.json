@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "netlify:build": "npm run build",
+    "deploy:netlify": "netlify deploy --prod --dir=dist"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.99.1",
     "@tensorflow-models/coco-ssd": "^2.2.3",
     "@tensorflow/tfjs": "^4.22.0",
     "react": "^19.2.0",

@@ -90,6 +90,19 @@
         <textarea id="text-input" placeholder="Type or paste text here..."></textarea>
       </div>
       <button class="btn" id="analyze-btn">Analyze Text</button>
+      
+      <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <button class="btn btn-secondary" id="analyze-media-btn" style="margin-bottom: 10px;">
+          🎵🖼️ Analyze Image/Video/Audio
+        </button>
+        <input type="file" id="media-input" accept="image/*,video/*,audio/*" style="display: none;">
+        <button class="btn btn-secondary" id="record-voice-btn">
+          🎤 Record & Analyze Voice
+        </button>
+        <div id="recording-indicator" style="display: none; margin-top: 10px; padding: 8px; background: rgba(124,58,237,0.2); border-radius: 6px; font-size: 12px; text-align: center;">
+          🎙️ Recording... <button id="stop-record-btn" class="btn btn-secondary" style="padding: 4px 12px; font-size: 12px; margin-left: 8px;">Stop</button>
+        </div>
+      </div>
       <div class="result" id="result">
         <div class="result-header">
           <span class="severity-badge" id="severity-badge">SAFE</span>

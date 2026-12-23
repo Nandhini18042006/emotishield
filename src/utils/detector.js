@@ -8,7 +8,13 @@ const TOXIC_WORDS = [
   "pig", "cow", "nobody likes you", "shut up", "get lost", "go away",
   "you suck", "you're useless", "you're nothing", "you're pathetic",
   "you're trash", "you're disgusting", "you're worthless",
+  // Tunglish (Tamil-English)
+"loose", "loose u", "koodhi", "punda", "poochu", "thevadiya", "thevdiya",
+  "madhiri", "da loose", "machan loose", "nee loose", "aval koodhi", "panni",
+  "konnuduva", "poda pakki", "mairu", "poda erma", "naan unna", "pakki", "erma"
 ];
+
+
 
 // ── Threat patterns ───────────────────────────────────────────────────────────
 const THREAT_PATTERNS = [
@@ -80,6 +86,31 @@ const STALKING_PATTERNS = [
   /\b(you\s+can'?t\s+(hide|escape|run)\s+(from\s+me)?)\b/i,
 ];
 
+// ── Mental Health Risk Patterns ───────────────────────────────────────────────
+const MH_PATTERNS = [
+  /\b(i\s+(want|wanna|going\s+to|will)\s+(kill|take)\s+(my|my own)?\s+(life|self|self\s+life))\b/i,
+  /\b(cut|cutting|cut myself|blades?|self harm|selfhurt)\b/i,
+  /\b(suicide|suicidal|suicidal\s+thoughts?|end it all)\b/i,
+  /\b(nothing\s+matters?|no\s+point|why\s+bother|don't\s+see\s+the\s+point)\b/i,
+  /\b(i\s+(hate|can't\s+stand)\s+myself|self hate|loath(e|es?)\s+myself)\b/i,
+  /\b(hopeless|no\s+hope|no\s+future|pointless|life\s+is\s+pointless)\b/i,
+  /\b(depress(ion|ed)|anxiet(y|ies)|panic\s+attack)\b/i,
+  /\b(worthless|useless|failure|broken|ruined|monster)\b/i,
+  /\b(i\s+(can't|cannot)\s+(go\s+on|keep\s+going|live\s+like\s+this))\b/i,
+  /\b(always\s+alone|no\s+one\s+cares|completely\s+alone)\b/i,
+];
+
+// ── Sarcasm Patterns ──────────────────────────────────────────────────────────
+const SARCASM_PATTERNS = [
+  /\b(yeah\s+(right|sure)|oh\s+(great|wonderful|amazing|perfect|brilliant)|wow(\s+(really|just\s+what\s+i\s+wanted))|how\s+(nice|original|smart|clever))\b/i,
+  /(["``']{1,2})(stupid|idiot|dumb|loser|genius|smart|brilliant|perfect)(["``']{1,2})/i,
+  /\b(congrats?|well\s+(done|played)|good\s+(job|one)|real\s+(smart|clever)|nice\s+(try|one)|impressive)\b/i,
+  /(nice|cool|awesome|great|love\s+it)[.]{3,}/i,
+  /[!]{3,}/,
+  /\?[!]{2,}/,
+  /\b(sure[.,]?\s+jan|bless\s+your\s+heart)\b/i,
+];
+
 // ── URL / suspicious link patterns ────────────────────────────────────────────
 const URL_PATTERN = /https?:\/\/\S+|bit\.ly\/\S+|tinyurl\.com\/\S+|t\.co\/\S+/i;
 
@@ -93,12 +124,18 @@ export function analyzeText(text) {
   const det = {};
   const details = [];
 
-  // 1. Toxic words (partial match)
+// 1. Toxic words (English + Tunglish)
   const foundToxic = TOXIC_WORDS.filter(w => lo.includes(w.toLowerCase()));
   if (foundToxic.length > 0) {
-    det.toxic_words = true;
-    details.push("🤬 Toxic / demeaning language detected");
+    if (foundToxic.some(w => w.includes('koodhi') || w.includes('punda') || w.includes('loose'))) {
+      det.tunglish = true;
+      details.push("🔥 Tunglish toxicity detected (Tamil slang)");
+    } else {
+      det.toxic_words = true;
+      details.push("🤬 Toxic / demeaning language detected");
+    }
   }
+
 
   // 2. Threats
   if (THREAT_PATTERNS.some(r => r.test(lo))) {
@@ -142,10 +179,24 @@ export function analyzeText(text) {
     details.push("📍 Possible doxxing / private info sharing");
   }
 
-  // 9. Stalking
+// 9. Stalking
   if (STALKING_PATTERNS.some(r => r.test(lo))) {
     det.stalking = true;
     details.push("👁️ Cyberstalking language detected");
+  }
+
+  // 14. Mental Health Risk
+  const foundMH = MH_PATTERNS.some(r => r.test(lo));
+  if (foundMH) {
+    det.mental_health = true;
+    details.push("🧠 Mental health risk indicators detected");
+  }
+
+  // 15. Sarcasm Detection
+  const sarcasmScore = SARCASM_PATTERNS.filter(r => r.test(lo)).length;
+  if (sarcasmScore > 1) {
+    det.sarcasm = true;
+    details.push("🤡 Sarcasm detected - may hide bullying intent");
   }
 
   // 10. Suspicious URL
@@ -183,7 +234,11 @@ export function analyzeText(text) {
   if (det.threats)                            score += 5;
   if (det.stalking)                           score += 5;
   if (det.doxxing)                            score += 4;
+  if (det.mental_health)                      score += 4;  // Mental health very serious
+  if (det.tunglish)                           score += 3;  // Tunglish often aggressive
+  if (det.sarcasm)                            score += 2;  // Sarcasm can mask bullying
   if (det.hate_speech)                        score += 4;
+
   if (det.attacks)                            score += 3;
   if (det.exclusion)                          score += 3;
   if (det.harassment)                         score += 3;
